@@ -33,6 +33,21 @@ app.post("/api/submit", async (req, res) => {
       })),
       ts: Date.now()
     };
+
+    // Fix: resubmitting the same team used to just add another row, so old
+    // check-ins for that team piled up in the database forever (the roster
+    // view only *hid* them via dedupeTeams, it never cleaned them up).
+    // Remove any prior entries for this team name before saving the new one,
+    // so "one entry per team" is actually true in storage, not just on screen.
+    const normalizedName = clean.teamName.trim().toLowerCase();
+    const existingKeys = await db.list("team:");
+    for (const k of existingKeys) {
+      const v = await db.get(k);
+      if (v && (v.teamName || "").trim().toLowerCase() === normalizedName) {
+        await db.delete(k);
+      }
+    }
+
     const key = "team:" + clean.ts + "_" + Math.random().toString(36).slice(2, 7);
     await db.set(key, clean);
     res.json({ ok: true });
@@ -146,3 +161,4 @@ app.get("/api/prompt-export.csv", async (req, res) => {
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, "0.0.0.0", () => console.log("Portal running on port " + PORT));
+
