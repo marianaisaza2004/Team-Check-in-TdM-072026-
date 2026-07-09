@@ -5,7 +5,7 @@ first PM, and a one-sentence idea. Built for the Berkeley Innovation Group
 AI Leadership Intensive as a live vibe-coding demo.
 
 ## What it does
-- Students submit one entry per team (up to six members; one marked as first PM).
+- Students  one entry per team (up to six members; one marked as first PM).
 - Instructors open a passcode-gated roster with per-team cards and CSV/JSON export.
 
 ## Project structure
